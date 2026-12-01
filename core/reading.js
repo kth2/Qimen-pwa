@@ -378,7 +378,8 @@
   /**
    * 排各层分析并组证据包。原 runAI 中段，逻辑与先后一字未动。
    * @param a { pan, q, school, prompt, rc, catMap, nianMing, fallbackCategory, ysGongs, wsBlock, yqBlock,
-   *            revisions, getOverlay, base }
+   *            revisions, getOverlay, base, omit }
+   *   omit＝要略去的层（目前只认 'wuxing'）；不传则照旧全排。
    *   prompt＝引擎 buildPrompt 的结果（取其 context）；revisions＝本机修订集（可无）；
    *   getOverlay＝取经验层的异步函数（可无，无则不附经验）；base＝knowledge 路径前缀。
    * @returns { evBlock, sysExtra, runOut }  evBlock 为空即证据包不可用，调用方退回 wsBlock + yqBlock。
@@ -576,7 +577,9 @@
       // 五行推理（Phase 40/41）：两派都用，取用分派——转盘我＝日干宫；飞盘我＝年命宫、事＝引擎《鸣法》用神宫。
       // 旺衰取自 wangshuai 同一份分析。
       let wuxing = null;
-      if (WX) {
+      // a.omit 含 'wuxing' 时不排五行推理（奇门穿壬用：五行推理在其案例本上低于瞎猜，kt 2026-12-01 决定不给它的 AI 看）。
+      // 本 app 不传 omit，照旧。
+      if (WX && !(Array.isArray(a.omit) && a.omit.includes('wuxing'))) {
         const ctx = prompt.context || {};
         // 取第一个定得了宫的引擎用神：飞盘阳遁九神无白虎、玄武，出行、盗贼的首用神在阳遁定不了宫，
         // 原先照取 [0] 得空宫，五行推理便落回时干；出行应顺延到开门（Phase 44）
