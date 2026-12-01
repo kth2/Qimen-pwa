@@ -41,6 +41,13 @@ t('对外接口齐全', function () {
     assert.strictEqual(RD.offChart('').off, false);
   });
 }).then(function () {
+  return t('omit 含 wuxing 时不排五行推理；不传 omit 时照旧（源码检查）', function () {
+    var src = fs.readFileSync(path.join(ROOT, 'core', 'reading.js'), 'utf8');
+    assert.ok(/if \(WX && !\(Array\.isArray\(a\.omit\) && a\.omit\.includes\('wuxing'\)\)\)/.test(src));
+    var APP = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    assert.ok(!/omit:/.test(APP), '本 app 不应传 omit');
+  });
+}).then(function () {
   return t('空问句不产出收尾锚；有问句时以问句收束', function () {
     assert.strictEqual(RD.tailAnchor('', {}, null), '');
     assert.ok(/「能成吗」/.test(RD.tailAnchor('能成吗', { category: '综合' }, null)));
